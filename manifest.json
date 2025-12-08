@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Booklog to Notion",
+  "version": "0.0.1",
+  "description": "One-click import from Booklog to Notion.",
+  "permissions": [
+    "storage",
+    "scripting",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://booklog.jp/*",
+    "https://api.notion.com/*"
+  ],
+  "action": {
+    "default_title": "Send to Notion"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://booklog.jp/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_page": "options.html"
+}

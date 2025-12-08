@@ -1,0 +1,18 @@
+{
+  "name": "booklog2notion",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "clean": "rm -rf dist",
+    "build:js": "esbuild src/content.ts src/background.ts src/options.ts --bundle --outdir=dist --sourcemap --target=chrome112",
+    "copy:static": "mkdir -p dist && cp manifest.json dist/ && cp src/options.html dist/",
+    "build": "npm run clean && npm run copy:static && npm run build:js",
+    "dev": "npm run copy:static && esbuild src/content.ts src/background.ts src/options.ts --bundle --outdir=dist --sourcemap --target=chrome112 --watch",
+    "chrome": "web-ext run --target=chromium --chromium-binary='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --source-dir=dist --watch-file=dist/**/* --no-input"
+  },
+  "devDependencies": {
+    "esbuild": "^0.21.0",
+    "web-ext": "^7.10.0"
+  }
+}
