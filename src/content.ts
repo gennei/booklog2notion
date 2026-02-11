@@ -61,13 +61,42 @@ function extractFromLabeledCell(labels: RegExp[]): string | undefined {
   return undefined;
 }
 
+function isValidIsbn10(isbn10: string): boolean {
+  if (!/^\d{9}[\dXx]$/.test(isbn10)) return false;
+  let sum = 0;
+  for (let i = 0; i < 9; i += 1) {
+    sum += (10 - i) * Number(isbn10[i]);
+  }
+  const last = isbn10[9].toUpperCase() === "X" ? 10 : Number(isbn10[9]);
+  sum += last;
+  return sum % 11 === 0;
+}
+
+function isbn10To13(isbn10: string): string | undefined {
+  if (!isValidIsbn10(isbn10)) return undefined;
+  const body = `978${isbn10.slice(0, 9)}`; // 12 digits
+  let sum = 0;
+  for (let i = 0; i < body.length; i += 1) {
+    const digit = Number(body[i]);
+    sum += i % 2 === 0 ? digit : digit * 3;
+  }
+  const check = (10 - (sum % 10)) % 10;
+  return `${body}${check}`;
+}
+
 function sanitizeIsbn(raw?: string): string | undefined {
   if (!raw) return undefined;
   // ()や全角スペースなどノイズを除去
   const cleaned = raw.replace(/[^\dXx-]/g, "").replace(/-/g, "").trim();
   if (!cleaned) return undefined;
-  // 10桁 or 13桁のみ採用
-  if (cleaned.length === 10 || cleaned.length === 13) return cleaned;
+  // 10桁は可能なら13桁へ変換
+  if (cleaned.length === 10) {
+    const converted = isbn10To13(cleaned);
+    if (converted) return converted;
+    return cleaned;
+  }
+  // 13桁のみ採用
+  if (cleaned.length === 13) return cleaned;
   // 中に10桁/13桁が含まれていればそれを採用
   const match = cleaned.match(/(\d{13}|\d{9}[0-9Xx])/);
   if (match) return match[1];

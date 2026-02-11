@@ -35,11 +35,15 @@
     <form id="settings-form">
       <label>
         Notion 内部統合トークン
-        <input id="token" type="password" placeholder="secret_xxx" required />
+        <input id="token" type="password" placeholder="secret_xxx" />
       </label>
       <label>
         Notion データベースID
-        <input id="databaseId" type="text" placeholder="32文字のDB ID" required />
+        <input id="databaseId" type="text" placeholder="32文字のDB ID" />
+      </label>
+      <label>
+        <input id="dryRun" type="checkbox" />
+        テストモード（Notionに送信しない）
       </label>
       <button type="submit">保存</button>
       <div id="status" aria-live="polite"></div>

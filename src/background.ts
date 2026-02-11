@@ -1,6 +1,7 @@
 type Settings = {
   notionToken?: string;
   notionDatabaseId?: string;
+  dryRun?: boolean;
 };
 
 type BookData = {
@@ -18,7 +19,7 @@ type ExtractResponse =
   | { ok: false; error: string };
 
 async function getSettings(): Promise<Settings> {
-  return chrome.storage.local.get(["notionToken", "notionDatabaseId"]);
+  return chrome.storage.local.get(["notionToken", "notionDatabaseId", "dryRun"]);
 }
 
 async function extractBookData(tabId: number): Promise<ExtractResponse> {
@@ -119,7 +120,7 @@ async function createNotionPage(
 chrome.action.onClicked.addListener(async (tab) => {
   if (!tab.id) return;
   const settings = await getSettings();
-  if (!settings.notionToken || !settings.notionDatabaseId) {
+  if (!settings.dryRun && (!settings.notionToken || !settings.notionDatabaseId)) {
     await notify(tab.id, "オプションでNotionトークンとDB IDを設定してください");
     chrome.runtime.openOptionsPage();
     return;
@@ -131,8 +132,20 @@ chrome.action.onClicked.addListener(async (tab) => {
     return;
   }
 
+  if (settings.dryRun) {
+    console.info("[booklog2notion] dry run data", extracted.data);
+    await notify(
+      tab.id,
+      `テストモード: Notionに送信しませんでした\n` +
+        `タイトル: ${extracted.data.title}\n` +
+        `ISBN: ${extracted.data.isbn ?? "-"}\n` +
+        `著者: ${extracted.data.authors ?? "-"}`
+    );
+    return;
+  }
+
   const result = await createNotionPage(
-    { notionToken: settings.notionToken, notionDatabaseId: settings.notionDatabaseId },
+    { notionToken: settings.notionToken!, notionDatabaseId: settings.notionDatabaseId! },
     extracted.data
   );
 
